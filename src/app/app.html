@@ -1,0 +1,28 @@
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="app-header">
+  <a class="brand" routerLink="/evaluate">{{ title() }}</a>
+
+  <nav class="nav" aria-label="Primary">
+    @for (link of links; track link.path) {
+      <a [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
+    }
+  </nav>
+
+  <button
+    type="button"
+    class="theme-toggle"
+    (click)="toggleTheme()"
+    [attr.aria-pressed]="theme() === 'dark'"
+  >
+    {{ theme() === 'dark' ? 'Light' : 'Dark' }} mode
+  </button>
+</header>
+
+<main id="main" class="app-main" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="app-footer">
+  <span>Juxto — runs entirely in your browser.</span>
+</footer>
