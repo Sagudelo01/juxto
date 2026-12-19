@@ -1,0 +1,190 @@
+:host {
+  display: block;
+}
+
+.evaluate {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field label,
+.scores h2,
+.verdict legend {
+  font-weight: 600;
+}
+
+textarea,
+input[type='text'],
+input[type='number'],
+select {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.rubric-field select {
+  max-width: 320px;
+}
+
+.responses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.response-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.response-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.response-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.model-label {
+  max-width: 180px;
+  margin-left: auto;
+}
+
+.response-text {
+  min-height: 12rem;
+}
+
+.response-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+button.primary,
+button.ghost {
+  padding: 0.45rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+
+button.primary {
+  border: 1px solid var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
+}
+
+button.primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+button.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.ghost {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+button.ghost:hover {
+  border-color: var(--color-accent);
+}
+
+.scores table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.scores th,
+.scores td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.scores th[scope='col'] {
+  width: 5rem;
+}
+
+.scores th[scope='col']:first-child {
+  width: auto;
+}
+
+.scores td input {
+  max-width: 5rem;
+}
+
+.scale {
+  margin-left: 0.4rem;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.verdict {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.verdict-option {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.status {
+  font-size: 0.9rem;
+}
+
+.status.ok {
+  color: var(--color-accent);
+}
+
+.status.warn {
+  color: #b4690e;
+}
+
+@media (max-width: 720px) {
+  .responses {
+    grid-template-columns: 1fr;
+  }
+}

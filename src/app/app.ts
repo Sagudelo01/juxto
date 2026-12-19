@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { I18nService } from './core/i18n/i18n.service';
+import { TranslationKey } from './core/i18n/translations';
 
 type Theme = 'light' | 'dark';
 
@@ -30,17 +32,18 @@ function initialTheme(): Theme {
   styleUrl: './app.css',
 })
 export class App {
+  protected readonly i18n = inject(I18nService);
   protected readonly title = signal('Juxto');
   protected readonly theme = signal<Theme>(initialTheme());
 
-  protected readonly links = [
-    { path: '/evaluate', label: 'Evaluate' },
-    { path: '/rubrics', label: 'Rubrics' },
-    { path: '/prompts', label: 'Prompts' },
-    { path: '/stats', label: 'Stats' },
-    { path: '/settings', label: 'Settings' },
-    { path: '/about', label: 'About' },
-  ] as const;
+  protected readonly links: { path: string; key: TranslationKey }[] = [
+    { path: '/evaluate', key: 'nav.evaluate' },
+    { path: '/rubrics', key: 'nav.rubrics' },
+    { path: '/prompts', key: 'nav.prompts' },
+    { path: '/stats', key: 'nav.stats' },
+    { path: '/settings', key: 'nav.settings' },
+    { path: '/about', key: 'nav.about' },
+  ];
 
   constructor() {
     this.applyTheme(this.theme());

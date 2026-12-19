@@ -1,22 +1,33 @@
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main">{{ i18n.t('a11y.skipToContent') }}</a>
 
 <header class="app-header">
   <a class="brand" routerLink="/evaluate">{{ title() }}</a>
 
   <nav class="nav" aria-label="Primary">
     @for (link of links; track link.path) {
-      <a [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
+      <a [routerLink]="link.path" routerLinkActive="active">{{ i18n.t(link.key) }}</a>
     }
   </nav>
 
-  <button
-    type="button"
-    class="theme-toggle"
-    (click)="toggleTheme()"
-    [attr.aria-pressed]="theme() === 'dark'"
-  >
-    {{ theme() === 'dark' ? 'Light' : 'Dark' }} mode
-  </button>
+  <div class="header-actions">
+    <button
+      type="button"
+      class="ghost-button"
+      (click)="i18n.toggle()"
+      [attr.aria-label]="i18n.t('lang.toggle')"
+    >
+      {{ i18n.currentLocale() === 'en' ? 'ES' : 'EN' }}
+    </button>
+
+    <button
+      type="button"
+      class="ghost-button"
+      (click)="toggleTheme()"
+      [attr.aria-pressed]="theme() === 'dark'"
+    >
+      {{ theme() === 'dark' ? i18n.t('theme.toLight') : i18n.t('theme.toDark') }}
+    </button>
+  </div>
 </header>
 
 <main id="main" class="app-main" tabindex="-1">
@@ -24,5 +35,5 @@
 </main>
 
 <footer class="app-footer">
-  <span>Juxto — runs entirely in your browser.</span>
+  <span>Juxto — {{ i18n.t('app.tagline') }}</span>
 </footer>

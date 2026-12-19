@@ -1,0 +1,154 @@
+<section class="page evaluate">
+  <h1>{{ i18n.t('evaluate.title') }}</h1>
+
+  <div class="field">
+    <label for="prompt">{{ i18n.t('evaluate.promptLabel') }}</label>
+    <textarea
+      id="prompt"
+      rows="3"
+      [value]="promptText()"
+      [attr.placeholder]="i18n.t('evaluate.promptPlaceholder')"
+      (input)="setPrompt(prompt.value)"
+      #prompt
+    ></textarea>
+  </div>
+
+  <div class="field rubric-field">
+    <label for="rubric">{{ i18n.t('evaluate.rubricLabel') }}</label>
+    <select id="rubric" (change)="selectRubric(rubricSelect.value)" #rubricSelect>
+      @for (rubric of rubrics(); track rubric.id) {
+        <option [value]="rubric.id" [selected]="rubric.id === selectedRubricId()">
+          {{ rubric.name }}
+        </option>
+      }
+    </select>
+  </div>
+
+  <div class="responses">
+    @for (s of sides; track s.id) {
+      <article class="response-card">
+        <header class="response-head">
+          <h2>{{ i18n.t('evaluate.response', { side: s.label }) }}</h2>
+          <input
+            class="model-label"
+            type="text"
+            [value]="sideSignal(s.id)().modelLabel"
+            [attr.placeholder]="i18n.t('evaluate.modelPlaceholder')"
+            [attr.aria-label]="i18n.t('evaluate.modelPlaceholder')"
+            (input)="setModelLabel(s.id, modelInput.value)"
+            #modelInput
+          />
+        </header>
+
+        <textarea
+          class="response-text"
+          rows="10"
+          [value]="sideSignal(s.id)().text"
+          [attr.placeholder]="i18n.t('evaluate.responsePlaceholder')"
+          [attr.aria-label]="i18n.t('evaluate.response', { side: s.label })"
+          (input)="setResponseText(s.id, responseInput.value)"
+          #responseInput
+        ></textarea>
+
+        <div class="response-actions">
+          @if (sideSignal(s.id)().streaming) {
+            <button type="button" class="ghost" (click)="stop(s.id)">
+              {{ i18n.t('evaluate.stop') }}
+            </button>
+          } @else {
+            <button type="button" class="primary" [disabled]="promptText().trim().length === 0" (click)="generate(s.id)">
+              {{ i18n.t('evaluate.generate') }}
+            </button>
+          }
+        </div>
+      </article>
+    }
+  </div>
+
+  <section class="scores">
+    <h2>{{ i18n.t('evaluate.scores') }}</h2>
+    @if (selectedRubric(); as rubric) {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ i18n.t('evaluate.criterion') }}</th>
+            <th scope="col">A</th>
+            <th scope="col">B</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (criterion of rubric.criteria; track criterion.id) {
+            <tr>
+              <th scope="row">
+                {{ criterion.name }}
+                <span class="scale">{{ criterion.min }}–{{ criterion.max }}</span>
+              </th>
+              <td>
+                <input
+                  type="number"
+                  [attr.min]="criterion.min"
+                  [attr.max]="criterion.max"
+                  [value]="scoreDisplay(criterion.id, 'a')"
+                  [attr.aria-label]="criterion.name + ' A'"
+                  (input)="setScore(criterion.id, 'a', scoreA.value)"
+                  #scoreA
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  [attr.min]="criterion.min"
+                  [attr.max]="criterion.max"
+                  [value]="scoreDisplay(criterion.id, 'b')"
+                  [attr.aria-label]="criterion.name + ' B'"
+                  (input)="setScore(criterion.id, 'b', scoreB.value)"
+                  #scoreB
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="muted">{{ i18n.t('evaluate.noRubric') }}</p>
+    }
+  </section>
+
+  <div class="field">
+    <label for="justification">{{ i18n.t('evaluate.justificationLabel') }}</label>
+    <textarea
+      id="justification"
+      rows="3"
+      [value]="justification()"
+      [attr.placeholder]="i18n.t('evaluate.justificationPlaceholder')"
+      (input)="setJustification(justificationInput.value)"
+      #justificationInput
+    ></textarea>
+  </div>
+
+  <fieldset class="verdict">
+    <legend>{{ i18n.t('evaluate.verdict') }}</legend>
+    @for (option of verdicts; track option.value) {
+      <label class="verdict-option">
+        <input
+          type="radio"
+          name="verdict"
+          [value]="option.value"
+          [checked]="verdict() === option.value"
+          (change)="setVerdict(option.value)"
+        />
+        {{ i18n.t(option.key) }}
+      </label>
+    }
+  </fieldset>
+
+  <div class="actions">
+    <button type="button" class="primary" (click)="save()">{{ i18n.t('evaluate.save') }}</button>
+    <button type="button" class="ghost" (click)="clear()">{{ i18n.t('evaluate.clear') }}</button>
+    @if (status() === 'saved') {
+      <span class="status ok" role="status">{{ i18n.t('evaluate.saved') }}</span>
+    } @else if (status() === 'needsResponses') {
+      <span class="status warn" role="status">{{ i18n.t('evaluate.needsResponses') }}</span>
+    }
+  </div>
+</section>
