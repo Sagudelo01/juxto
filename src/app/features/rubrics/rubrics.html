@@ -1,0 +1,130 @@
+<section class="page rubrics">
+  <header class="rubrics-head">
+    <h1>{{ i18n.t('rubrics.title') }}</h1>
+    @if (!editing()) {
+      <button type="button" class="primary" (click)="startNew()">
+        {{ i18n.t('rubrics.new') }}
+      </button>
+    }
+  </header>
+
+  @if (editing(); as rubric) {
+    <form class="editor" (submit)="$event.preventDefault(); saveEditing()">
+      <div class="field">
+        <label for="rubric-name">{{ i18n.t('rubrics.name') }}</label>
+        <input id="rubric-name" type="text" [value]="rubric.name" (input)="setName(nameInput.value)" #nameInput />
+      </div>
+
+      <div class="field">
+        <label for="rubric-desc">{{ i18n.t('rubrics.description') }}</label>
+        <textarea
+          id="rubric-desc"
+          rows="2"
+          [value]="rubric.description"
+          (input)="setDescription(descInput.value)"
+          #descInput
+        ></textarea>
+      </div>
+
+      <h2>{{ i18n.t('rubrics.criteria') }}</h2>
+      <ul class="criteria">
+        @for (criterion of rubric.criteria; track criterion.id) {
+          <li class="criterion">
+            <div class="field grow">
+              <label [attr.for]="'c-name-' + criterion.id">{{ i18n.t('rubrics.name') }}</label>
+              <input
+                [id]="'c-name-' + criterion.id"
+                type="text"
+                [value]="criterion.name"
+                (input)="updateCriterion(criterion.id, { name: cName.value })"
+                #cName
+              />
+            </div>
+            <div class="field grow">
+              <label [attr.for]="'c-desc-' + criterion.id">{{ i18n.t('rubrics.description') }}</label>
+              <input
+                [id]="'c-desc-' + criterion.id"
+                type="text"
+                [value]="criterion.description"
+                (input)="updateCriterion(criterion.id, { description: cDesc.value })"
+                #cDesc
+              />
+            </div>
+            <div class="field narrow">
+              <label [attr.for]="'c-weight-' + criterion.id">{{ i18n.t('rubrics.weight') }}</label>
+              <input
+                [id]="'c-weight-' + criterion.id"
+                type="number"
+                [value]="criterion.weight.toString()"
+                (input)="setCriterionNumber(criterion.id, 'weight', cWeight.value)"
+                #cWeight
+              />
+            </div>
+            <div class="field narrow">
+              <label [attr.for]="'c-min-' + criterion.id">{{ i18n.t('rubrics.min') }}</label>
+              <input
+                [id]="'c-min-' + criterion.id"
+                type="number"
+                [value]="criterion.min.toString()"
+                (input)="setCriterionNumber(criterion.id, 'min', cMin.value)"
+                #cMin
+              />
+            </div>
+            <div class="field narrow">
+              <label [attr.for]="'c-max-' + criterion.id">{{ i18n.t('rubrics.max') }}</label>
+              <input
+                [id]="'c-max-' + criterion.id"
+                type="number"
+                [value]="criterion.max.toString()"
+                (input)="setCriterionNumber(criterion.id, 'max', cMax.value)"
+                #cMax
+              />
+            </div>
+            <button
+              type="button"
+              class="ghost remove"
+              (click)="removeCriterion(criterion.id)"
+            >
+              {{ i18n.t('rubrics.removeCriterion') }}
+            </button>
+          </li>
+        }
+      </ul>
+
+      <button type="button" class="ghost" (click)="addCriterion()">
+        {{ i18n.t('rubrics.addCriterion') }}
+      </button>
+
+      <div class="editor-actions">
+        <button type="submit" class="primary" [disabled]="rubric.name.trim().length === 0">
+          {{ i18n.t('rubrics.save') }}
+        </button>
+        <button type="button" class="ghost" (click)="cancel()">{{ i18n.t('rubrics.cancel') }}</button>
+      </div>
+    </form>
+  } @else {
+    @if (rubrics().length === 0) {
+      <p class="muted">{{ i18n.t('rubrics.empty') }}</p>
+    } @else {
+      <ul class="rubric-list">
+        @for (rubric of rubrics(); track rubric.id) {
+          <li class="rubric-item">
+            <div class="rubric-info">
+              <h2>{{ rubric.name }}</h2>
+              @if (rubric.description) {
+                <p class="muted">{{ rubric.description }}</p>
+              }
+              <p class="count">{{ i18n.t('rubrics.criteriaCount', { count: rubric.criteria.length }) }}</p>
+            </div>
+            <div class="rubric-actions">
+              <button type="button" class="ghost" (click)="edit(rubric)">{{ i18n.t('rubrics.edit') }}</button>
+              <button type="button" class="ghost danger" (click)="remove(rubric.id)">
+                {{ i18n.t('rubrics.delete') }}
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

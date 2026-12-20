@@ -1,0 +1,71 @@
+<section class="page prompts">
+  <h1>{{ i18n.t('prompts.title') }}</h1>
+
+  <div class="import-panel">
+    <div class="field">
+      <label for="prompt-file">{{ i18n.t('prompts.importFile') }}</label>
+      <input id="prompt-file" type="file" accept=".json,.csv,application/json,text/csv" (change)="onFile($event)" />
+    </div>
+
+    <div class="field">
+      <label for="prompt-paste">{{ i18n.t('prompts.paste') }}</label>
+      <textarea
+        id="prompt-paste"
+        rows="5"
+        [value]="pasteText()"
+        (input)="setPaste(pasteInput.value)"
+        #pasteInput
+      ></textarea>
+    </div>
+
+    <div class="import-controls">
+      <label class="inline">
+        {{ i18n.t('prompts.format') }}
+        <select (change)="setFormat(formatSelect.value)" #formatSelect>
+          <option value="json" [selected]="format() === 'json'">JSON</option>
+          <option value="csv" [selected]="format() === 'csv'">CSV</option>
+        </select>
+      </label>
+      <button type="button" class="primary" [disabled]="pasteText().trim().length === 0" (click)="importPaste()">
+        {{ i18n.t('prompts.import') }}
+      </button>
+    </div>
+
+    @if (summary(); as result) {
+      <p class="summary" role="status">
+        {{ i18n.t('prompts.imported', { count: result.imported }) }}
+        @if (result.skipped > 0) {
+          <span class="warn">{{ i18n.t('prompts.rowsSkipped', { count: result.skipped }) }}</span>
+        }
+      </p>
+    }
+  </div>
+
+  @if (prompts().length === 0) {
+    <p class="muted">{{ i18n.t('prompts.empty') }}</p>
+  } @else {
+    <div class="list-head">
+      <button type="button" class="ghost danger" (click)="clearAll()">{{ i18n.t('prompts.clear') }}</button>
+    </div>
+    <ul class="prompt-list">
+      @for (prompt of prompts(); track prompt.id) {
+        <li class="prompt-item">
+          <div class="prompt-info">
+            <h2>{{ prompt.title || i18n.t('prompts.untitled') }}</h2>
+            <p class="text">{{ prompt.text }}</p>
+            @if (prompt.tags.length > 0) {
+              <ul class="tags">
+                @for (tag of prompt.tags; track tag) {
+                  <li>{{ tag }}</li>
+                }
+              </ul>
+            }
+          </div>
+          <button type="button" class="ghost danger" (click)="remove(prompt.id)">
+            {{ i18n.t('prompts.delete') }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>
