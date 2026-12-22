@@ -4,6 +4,57 @@
   min-height: 100dvh;
 }
 
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-blob {
+  position: absolute;
+  display: block;
+  width: 44rem;
+  height: 44rem;
+  border-radius: 50%;
+  filter: blur(64px);
+  background: radial-gradient(circle at center, var(--color-accent), transparent 70%);
+  will-change: transform;
+}
+
+.bg-blob-1 {
+  top: -15rem;
+  left: -11rem;
+  opacity: 0.22;
+  animation: bg-drift-1 26s ease-in-out infinite alternate;
+}
+
+.bg-blob-2 {
+  bottom: -17rem;
+  right: -13rem;
+  opacity: 0.16;
+  animation: bg-drift-2 32s ease-in-out infinite alternate;
+}
+
+@keyframes bg-drift-1 {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(8rem, 5rem, 0) scale(1.12);
+  }
+}
+
+@keyframes bg-drift-2 {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  to {
+    transform: translate3d(-7rem, -4rem, 0) scale(1);
+  }
+}
+
 .skip-link {
   position: absolute;
   left: -999px;
