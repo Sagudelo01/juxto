@@ -64,6 +64,19 @@ export const en = {
   'prompts.delete': 'Delete',
   'prompts.clear': 'Clear all',
   'prompts.untitled': 'Untitled',
+
+  'stats.title': 'Stats',
+  'stats.empty': 'No evaluations yet. Save one from the Evaluate tab.',
+  'stats.total': 'Total evaluations',
+  'stats.verdicts': 'Verdicts',
+  'stats.verdict.a': 'A is better',
+  'stats.verdict.b': 'B is better',
+  'stats.verdict.tie': 'Tie',
+  'stats.verdict.none': 'No verdict',
+  'stats.overall': 'Overall average',
+  'stats.byCriterion': 'Average by criterion',
+  'stats.export': 'Export',
+  'stats.exportReport': 'Report (Markdown)',
 } satisfies Record<string, string>;
 
 export type TranslationKey = keyof typeof en;
@@ -132,6 +145,19 @@ export const es: Record<TranslationKey, string> = {
   'prompts.delete': 'Eliminar',
   'prompts.clear': 'Borrar todo',
   'prompts.untitled': 'Sin título',
+
+  'stats.title': 'Estadísticas',
+  'stats.empty': 'Aún no hay evaluaciones. Guarda una desde la pestaña Evaluar.',
+  'stats.total': 'Evaluaciones totales',
+  'stats.verdicts': 'Veredictos',
+  'stats.verdict.a': 'A es mejor',
+  'stats.verdict.b': 'B es mejor',
+  'stats.verdict.tie': 'Empate',
+  'stats.verdict.none': 'Sin veredicto',
+  'stats.overall': 'Promedio general',
+  'stats.byCriterion': 'Promedio por criterio',
+  'stats.export': 'Exportar',
+  'stats.exportReport': 'Informe (Markdown)',
 };
 
 export const dictionaries: Record<Locale, Record<TranslationKey, string>> = { en, es };

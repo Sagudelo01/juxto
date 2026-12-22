@@ -1,0 +1,74 @@
+<section class="page stats">
+  <header class="stats-head">
+    <h1>{{ i18n.t('stats.title') }}</h1>
+    @if (stats().total > 0) {
+      <div class="export">
+        <span class="export-label">{{ i18n.t('stats.export') }}:</span>
+        <button type="button" class="ghost" (click)="exportJsonl()">JSONL</button>
+        <button type="button" class="ghost" (click)="exportCsv()">CSV</button>
+        <button type="button" class="ghost" (click)="exportReport()">
+          {{ i18n.t('stats.exportReport') }}
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (stats().total === 0) {
+    <p class="muted">{{ i18n.t('stats.empty') }}</p>
+  } @else {
+    <div class="cards">
+      <div class="card total">
+        <span class="card-label">{{ i18n.t('stats.total') }}</span>
+        <span class="card-value">{{ stats().total }}</span>
+      </div>
+      <div class="card">
+        <span class="card-label">{{ i18n.t('stats.overall') }}</span>
+        <span class="card-value">
+          A {{ format(stats().overallAverageA) }} · B {{ format(stats().overallAverageB) }}
+        </span>
+      </div>
+    </div>
+
+    <section class="block">
+      <h2>{{ i18n.t('stats.verdicts') }}</h2>
+      <ul class="verdicts">
+        @for (row of verdictRows(); track row.key) {
+          <li>
+            <span class="row-label">{{ i18n.t(row.key) }}</span>
+            <span class="bar" aria-hidden="true">
+              <span class="bar-fill" [style.width]="verdictWidth(row.count)"></span>
+            </span>
+            <span class="row-value">{{ row.count }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (stats().criteria.length > 0) {
+      <section class="block">
+        <h2>{{ i18n.t('stats.byCriterion') }}</h2>
+        <ul class="criteria">
+          @for (criterion of stats().criteria; track criterion.criterionId) {
+            <li class="criterion-row">
+              <span class="row-label">{{ criterion.label }}</span>
+              <div class="pair">
+                <span class="pair-tag">A</span>
+                <span class="bar" aria-hidden="true">
+                  <span class="bar-fill a" [style.width]="barWidth(criterion.averageA)"></span>
+                </span>
+                <span class="row-value">{{ format(criterion.averageA) }}</span>
+              </div>
+              <div class="pair">
+                <span class="pair-tag">B</span>
+                <span class="bar" aria-hidden="true">
+                  <span class="bar-fill b" [style.width]="barWidth(criterion.averageB)"></span>
+                </span>
+                <span class="row-value">{{ format(criterion.averageB) }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</section>
