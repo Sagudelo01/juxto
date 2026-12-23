@@ -61,32 +61,6 @@ a {
   outline-offset: 2px;
 }
 
-.page {
-  animation: page-enter var(--motion-base) ease both;
-}
-
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -96,10 +70,27 @@ a {
   }
 }
 
-.card,
-.rubric-item,
-.prompt-item {
-  animation: rise var(--motion-base) ease both;
+/* View Transitions: a quick, fluid cross-fade with a slight vertical shift. */
+::view-transition-old(root) {
+  animation: vt-old 320ms ease both;
+}
+
+::view-transition-new(root) {
+  animation: vt-new 380ms ease both;
+}
+
+@keyframes vt-old {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes vt-new {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
 input:focus-visible,
@@ -169,5 +160,11 @@ button.ghost.danger:hover {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

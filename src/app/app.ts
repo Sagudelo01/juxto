@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { I18nService } from './core/i18n/i18n.service';
 import { TranslationKey } from './core/i18n/translations';
+import { Background } from './shared/background/background';
 
 type Theme = 'light' | 'dark';
 
@@ -27,7 +28,7 @@ function initialTheme(): Theme {
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Background],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

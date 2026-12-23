@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
+import { PopDirective } from '../../core/animation/pop.directive';
+import { StaggerDirective } from '../../core/animation/stagger.directive';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { downloadText } from '../../core/export/download';
 import { toCsv, toJsonl, toReport } from '../../core/export/export';
@@ -9,6 +11,7 @@ import { RubricStore } from '../../core/storage/rubric-store';
 @Component({
   selector: 'app-stats',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [StaggerDirective, PopDirective],
   templateUrl: './stats.html',
   styleUrl: './stats.css',
 })

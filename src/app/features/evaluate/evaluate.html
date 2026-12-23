@@ -32,7 +32,7 @@
       <p class="help">{{ i18n.t('evaluate.responsesHelp') }}</p>
     </div>
 
-    <div class="responses">
+    <div class="responses" appStagger>
       @for (s of sides; track s.id) {
         <article class="response-card">
           <header class="response-head">
@@ -67,6 +67,7 @@
               <button
                 type="button"
                 class="primary"
+                appPop
                 [disabled]="promptText().trim().length === 0"
                 (click)="generate(s.id)"
               >
@@ -86,7 +87,7 @@
     </div>
 
     @if (selectedRubric(); as rubric) {
-      <ul class="criteria-scores">
+      <ul class="criteria-scores" appStagger>
         @for (criterion of rubric.criteria; track criterion.id) {
           <li class="criterion-score">
             <div class="criterion-meta">
@@ -108,6 +109,7 @@
                       <button
                         type="button"
                         class="seg"
+                        appPop
                         [class.selected]="isScore(criterion.id, s.id, value)"
                         [attr.aria-pressed]="isScore(criterion.id, s.id, value)"
                         (click)="setScoreValue(criterion.id, s.id, value)"
@@ -159,7 +161,7 @@
   </fieldset>
 
   <div class="actions">
-    <button type="button" class="primary" (click)="save()">{{ i18n.t('evaluate.save') }}</button>
+    <button type="button" class="primary" appPop (click)="save()">{{ i18n.t('evaluate.save') }}</button>
     <button type="button" class="ghost" (click)="clear()">{{ i18n.t('evaluate.clear') }}</button>
     @if (status() === 'saved') {
       <span class="status ok" role="status">{{ i18n.t('evaluate.saved') }}</span>

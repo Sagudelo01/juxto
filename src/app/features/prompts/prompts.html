@@ -47,7 +47,7 @@
     <div class="list-head">
       <button type="button" class="ghost danger" (click)="clearAll()">{{ i18n.t('prompts.clear') }}</button>
     </div>
-    <ul class="prompt-list">
+    <ul class="prompt-list" appStagger>
       @for (prompt of prompts(); track prompt.id) {
         <li class="prompt-item">
           <div class="prompt-info">

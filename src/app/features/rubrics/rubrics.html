@@ -106,7 +106,7 @@
     @if (rubrics().length === 0) {
       <p class="muted">{{ i18n.t('rubrics.empty') }}</p>
     } @else {
-      <ul class="rubric-list">
+      <ul class="rubric-list" appStagger>
         @for (rubric of rubrics(); track rubric.id) {
           <li class="rubric-item">
             <div class="rubric-info">

@@ -4,9 +4,9 @@
     @if (stats().total > 0) {
       <div class="export">
         <span class="export-label">{{ i18n.t('stats.export') }}:</span>
-        <button type="button" class="ghost" (click)="exportJsonl()">JSONL</button>
-        <button type="button" class="ghost" (click)="exportCsv()">CSV</button>
-        <button type="button" class="ghost" (click)="exportReport()">
+        <button type="button" class="ghost" appPop (click)="exportJsonl()">JSONL</button>
+        <button type="button" class="ghost" appPop (click)="exportCsv()">CSV</button>
+        <button type="button" class="ghost" appPop (click)="exportReport()">
           {{ i18n.t('stats.exportReport') }}
         </button>
       </div>
@@ -16,7 +16,7 @@
   @if (stats().total === 0) {
     <p class="muted">{{ i18n.t('stats.empty') }}</p>
   } @else {
-    <div class="cards">
+    <div class="cards" appStagger>
       <div class="card total">
         <span class="card-label">{{ i18n.t('stats.total') }}</span>
         <span class="card-value">{{ stats().total }}</span>

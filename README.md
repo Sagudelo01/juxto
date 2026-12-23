@@ -11,6 +11,8 @@ be used without a key.
 
 Live demo: https://sagudelo01.github.io/juxto/ (starts in mock mode, no key required)
 
+![Juxto walkthrough](docs/demo.gif)
+
 ![Juxto statistics view](docs/screenshot.jpg)
 
 ## Features

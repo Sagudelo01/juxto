@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { StaggerDirective } from '../../core/animation/stagger.directive';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ImportResult, promptsFromCsv, promptsFromJson } from '../../core/import/prompt-import';
 import { PromptStore } from '../../core/storage/prompt-store';
@@ -13,6 +14,7 @@ interface ImportSummary {
 @Component({
   selector: 'app-prompts',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [StaggerDirective],
   templateUrl: './prompts.html',
   styleUrl: './prompts.css',
 })

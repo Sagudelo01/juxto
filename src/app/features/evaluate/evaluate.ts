@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { PopDirective } from '../../core/animation/pop.directive';
+import { StaggerDirective } from '../../core/animation/stagger.directive';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { EvaluationStore } from '../../core/storage/evaluation-store';
 import { RubricStore } from '../../core/storage/rubric-store';
@@ -23,6 +25,7 @@ function emptySide(): SideState {
 @Component({
   selector: 'app-evaluate',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [StaggerDirective, PopDirective],
   templateUrl: './evaluate.html',
   styleUrl: './evaluate.css',
 })

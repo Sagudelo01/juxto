@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { StaggerDirective } from '../../core/animation/stagger.directive';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { RubricStore } from '../../core/storage/rubric-store';
 import { Rubric, RubricCriterion, createCriterion, createRubric } from '../../models/rubric';
@@ -6,6 +7,7 @@ import { Rubric, RubricCriterion, createCriterion, createRubric } from '../../mo
 @Component({
   selector: 'app-rubrics',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [StaggerDirective],
   templateUrl: './rubrics.html',
   styleUrl: './rubrics.css',
 })
