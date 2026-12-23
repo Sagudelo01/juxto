@@ -5,7 +5,7 @@
 .evaluate {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.75rem;
 }
 
 .field {
@@ -14,23 +14,42 @@
   gap: 0.4rem;
 }
 
-.field label,
-.scores h2,
-.verdict legend {
+.field label {
   font-weight: 600;
+}
+
+.help {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.field > .help {
+  margin-top: -0.15rem;
+  margin-bottom: 0.1rem;
 }
 
 textarea,
 input[type='text'],
-input[type='number'],
 select {
   width: 100%;
-  padding: 0.5rem 0.6rem;
+  padding: 0.6rem 0.7rem;
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
+  transition:
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+textarea:focus,
+input[type='text']:focus,
+select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 
 textarea {
@@ -38,7 +57,24 @@ textarea {
 }
 
 .rubric-field select {
-  max-width: 320px;
+  max-width: 340px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
 }
 
 .responses {
@@ -50,11 +86,12 @@ textarea {
 .response-card {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  padding: 0.9rem;
+  gap: 0.7rem;
+  padding: 1rem;
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--color-surface);
+  animation: rise var(--motion-base) ease both;
 }
 
 .response-head {
@@ -63,18 +100,18 @@ textarea {
   gap: 0.75rem;
 }
 
-.response-head h2 {
+.response-head h3 {
   margin: 0;
   font-size: 1.05rem;
 }
 
 .model-label {
-  max-width: 180px;
+  max-width: 190px;
   margin-left: auto;
 }
 
 .response-text {
-  min-height: 12rem;
+  min-height: 9.5rem;
 }
 
 .response-actions {
@@ -82,41 +119,108 @@ textarea {
   gap: 0.5rem;
 }
 
-.scores table {
-  width: 100%;
-  border-collapse: collapse;
+.criteria-scores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 
-.scores th,
-.scores td {
-  padding: 0.5rem 0.6rem;
-  border-bottom: 1px solid var(--color-border);
-  text-align: left;
+.criterion-score {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
 }
 
-.scores th[scope='col'] {
-  width: 5rem;
+.criterion-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 0 1 15rem;
+  min-width: 10rem;
 }
 
-.scores th[scope='col']:first-child {
-  width: auto;
+.criterion-name {
+  font-weight: 600;
 }
 
-.scores td input {
-  max-width: 5rem;
-}
-
-.scale {
-  margin-left: 0.4rem;
-  color: var(--color-text-muted);
+.criterion-desc {
   font-size: 0.8rem;
-  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.score-sides {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.score-side {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.side-tag {
+  font-weight: 600;
+  color: var(--color-text-muted);
+  width: 1rem;
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.seg {
+  min-width: 2.2rem;
+  padding: 0.4rem 0;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.seg:hover {
+  border-color: var(--color-accent);
+}
+
+.seg.selected {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
 }
 
 .verdict {
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.verdict legend {
+  font-weight: 600;
+  padding: 0 0.3rem;
+}
+
+.verdict-options {
   display: flex;
   gap: 1.25rem;
   flex-wrap: wrap;
@@ -137,6 +241,7 @@ textarea {
 
 .status {
   font-size: 0.9rem;
+  animation: fade-in var(--motion-fast) ease both;
 }
 
 .status.ok {
@@ -147,8 +252,18 @@ textarea {
   color: #b4690e;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .responses {
     grid-template-columns: 1fr;
+  }
+
+  .criterion-score {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .criterion-meta {
+    flex-basis: auto;
   }
 }

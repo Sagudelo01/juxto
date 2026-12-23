@@ -35,6 +35,11 @@ export const en = {
   'evaluate.clear': 'Clear',
   'evaluate.noRubric': 'No rubric selected.',
   'evaluate.needsResponses': 'Add both responses before saving.',
+  'evaluate.promptHelp': 'Write or paste the prompt both models should answer.',
+  'evaluate.responsesTitle': 'Responses',
+  'evaluate.responsesHelp': 'Generate each response with the model, or paste one in.',
+  'evaluate.scoresHelp': 'Rate each criterion for A and B. Click a value again to clear it.',
+  'evaluate.verdictHelp': 'Which response is better overall?',
 
   'rubrics.title': 'Rubrics',
   'rubrics.new': 'New rubric',
@@ -138,6 +143,11 @@ export const es: Record<TranslationKey, string> = {
   'evaluate.clear': 'Limpiar',
   'evaluate.noRubric': 'No hay rúbrica seleccionada.',
   'evaluate.needsResponses': 'Añade ambas respuestas antes de guardar.',
+  'evaluate.promptHelp': 'Escribe o pega el prompt que ambos modelos deben responder.',
+  'evaluate.responsesTitle': 'Respuestas',
+  'evaluate.responsesHelp': 'Genera cada respuesta con el modelo, o pega una.',
+  'evaluate.scoresHelp': 'Puntúa cada criterio para A y B. Vuelve a pulsar un valor para quitarlo.',
+  'evaluate.verdictHelp': '¿Qué respuesta es mejor en conjunto?',
 
   'rubrics.title': 'Rúbricas',
   'rubrics.new': 'Nueva rúbrica',

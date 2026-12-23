@@ -95,21 +95,29 @@ export class Evaluate implements OnInit {
     this.sideSignal(side).update((state) => ({ ...state, text: value }));
   }
 
-  protected setScore(criterionId: string, side: Side, value: string): void {
-    const parsed = value === '' ? null : Number(value);
-    this.scores.update((current) => {
-      const existing = current[criterionId] ?? { a: null, b: null };
-      return { ...current, [criterionId]: { ...existing, [side]: parsed } };
-    });
+  protected range(criterion: { min: number; max: number }): number[] {
+    const values: number[] = [];
+    for (let value = criterion.min; value <= criterion.max; value += 1) {
+      values.push(value);
+    }
+    return values;
   }
 
   protected scoreFor(criterionId: string, side: Side): number | null {
     return this.scores()[criterionId]?.[side] ?? null;
   }
 
-  protected scoreDisplay(criterionId: string, side: Side): string {
-    const score = this.scoreFor(criterionId, side);
-    return score === null ? '' : String(score);
+  protected isScore(criterionId: string, side: Side, value: number): boolean {
+    return this.scoreFor(criterionId, side) === value;
+  }
+
+  /** Clicking the selected value again clears it. */
+  protected setScoreValue(criterionId: string, side: Side, value: number): void {
+    const next = this.scoreFor(criterionId, side) === value ? null : value;
+    this.scores.update((current) => {
+      const existing = current[criterionId] ?? { a: null, b: null };
+      return { ...current, [criterionId]: { ...existing, [side]: next } };
+    });
   }
 
   protected setJustification(value: string): void {
