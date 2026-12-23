@@ -1,0 +1,86 @@
+<section class="page settings">
+  <h1>{{ i18n.t('settings.title') }}</h1>
+
+  <form class="form" (submit)="$event.preventDefault(); save()">
+    <div class="field">
+      <label for="provider">{{ i18n.t('settings.provider') }}</label>
+      <select id="provider" (change)="setProvider(providerSelect.value)" #providerSelect>
+        <option value="mock" [selected]="provider() === 'mock'">
+          {{ i18n.t('settings.provider.mock') }}
+        </option>
+        <option value="openai" [selected]="provider() === 'openai'">
+          {{ i18n.t('settings.provider.openai') }}
+        </option>
+      </select>
+    </div>
+
+    @if (provider() === 'openai') {
+      <div class="field">
+        <label for="base-url">{{ i18n.t('settings.baseUrl') }}</label>
+        <input id="base-url" type="url" [value]="baseUrl()" (input)="setBaseUrl(baseInput.value)" #baseInput />
+      </div>
+
+      <div class="field">
+        <label for="api-key">{{ i18n.t('settings.apiKey') }}</label>
+        <input
+          id="api-key"
+          type="password"
+          autocomplete="off"
+          [value]="apiKey()"
+          (input)="setApiKey(keyInput.value)"
+          #keyInput
+        />
+        <p class="hint">{{ i18n.t('settings.apiKeyHint') }}</p>
+      </div>
+    }
+
+    <div class="field">
+      <label for="model">{{ i18n.t('settings.model') }}</label>
+      <input id="model" type="text" [value]="model()" (input)="setModel(modelInput.value)" #modelInput />
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label for="temperature">{{ i18n.t('settings.temperature') }}</label>
+        <input
+          id="temperature"
+          type="number"
+          step="0.1"
+          [value]="temperature().toString()"
+          (input)="setNumber('temperature', tempInput.value)"
+          #tempInput
+        />
+      </div>
+
+      <div class="field">
+        <label for="rpm">{{ i18n.t('settings.rpm') }}</label>
+        <input
+          id="rpm"
+          type="number"
+          [value]="requestsPerMinute().toString()"
+          (input)="setNumber('requestsPerMinute', rpmInput.value)"
+          #rpmInput
+        />
+      </div>
+
+      <div class="field">
+        <label for="concurrency">{{ i18n.t('settings.concurrency') }}</label>
+        <input
+          id="concurrency"
+          type="number"
+          [value]="maxConcurrentRequests().toString()"
+          (input)="setNumber('maxConcurrentRequests', concInput.value)"
+          #concInput
+        />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="primary">{{ i18n.t('settings.save') }}</button>
+      <button type="button" class="ghost" (click)="reset()">{{ i18n.t('settings.reset') }}</button>
+      @if (saved()) {
+        <span class="status ok" role="status">{{ i18n.t('settings.saved') }}</span>
+      }
+    </div>
+  </form>
+</section>

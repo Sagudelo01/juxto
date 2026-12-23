@@ -7,6 +7,7 @@ import { About } from './features/about/about';
 import { Evaluate } from './features/evaluate/evaluate';
 import { Prompts } from './features/prompts/prompts';
 import { Rubrics } from './features/rubrics/rubrics';
+import { Settings } from './features/settings/settings';
 import { Stats } from './features/stats/stats';
 
 // Colour contrast and landmark region rules need real layout, which jsdom lacks.
@@ -65,6 +66,13 @@ describe('accessibility (axe)', () => {
     TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(Stats);
     await fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+    await expectNoViolations(fixture.nativeElement as HTMLElement);
+  });
+
+  it('settings view is accessible', async () => {
+    TestBed.configureTestingModule({});
+    const fixture = TestBed.createComponent(Settings);
     fixture.detectChanges();
     await expectNoViolations(fixture.nativeElement as HTMLElement);
   });

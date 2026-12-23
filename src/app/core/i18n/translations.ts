@@ -77,6 +77,28 @@ export const en = {
   'stats.byCriterion': 'Average by criterion',
   'stats.export': 'Export',
   'stats.exportReport': 'Report (Markdown)',
+
+  'settings.title': 'Settings',
+  'settings.provider': 'Provider',
+  'settings.provider.mock': 'Mock (offline demo)',
+  'settings.provider.openai': 'OpenAI-compatible',
+  'settings.baseUrl': 'Base URL',
+  'settings.apiKey': 'API key',
+  'settings.apiKeyHint': 'Stored only in this browser and sent only to the endpoint above.',
+  'settings.model': 'Model',
+  'settings.temperature': 'Temperature',
+  'settings.rpm': 'Requests per minute',
+  'settings.concurrency': 'Max concurrent requests',
+  'settings.save': 'Save',
+  'settings.saved': 'Settings saved.',
+  'settings.reset': 'Reset to defaults',
+
+  'about.title': 'About',
+  'about.body':
+    'Juxto is a browser-only bench for comparing and grading AI answers. There is no backend and no account; your data stays in your browser and model calls use your own API key.',
+  'about.privacy':
+    'Rubrics, prompts, and evaluations live in IndexedDB. Settings live in localStorage. Clearing your browser data removes everything.',
+  'about.repo': 'Source code',
 } satisfies Record<string, string>;
 
 export type TranslationKey = keyof typeof en;
@@ -158,6 +180,28 @@ export const es: Record<TranslationKey, string> = {
   'stats.byCriterion': 'Promedio por criterio',
   'stats.export': 'Exportar',
   'stats.exportReport': 'Informe (Markdown)',
+
+  'settings.title': 'Ajustes',
+  'settings.provider': 'Proveedor',
+  'settings.provider.mock': 'Mock (demo sin conexión)',
+  'settings.provider.openai': 'Compatible con OpenAI',
+  'settings.baseUrl': 'URL base',
+  'settings.apiKey': 'Clave de API',
+  'settings.apiKeyHint': 'Se guarda solo en este navegador y se envía solo al endpoint indicado.',
+  'settings.model': 'Modelo',
+  'settings.temperature': 'Temperatura',
+  'settings.rpm': 'Peticiones por minuto',
+  'settings.concurrency': 'Peticiones concurrentes máximas',
+  'settings.save': 'Guardar',
+  'settings.saved': 'Ajustes guardados.',
+  'settings.reset': 'Restablecer valores',
+
+  'about.title': 'Acerca de',
+  'about.body':
+    'Juxto es un banco en el navegador para comparar y calificar respuestas de IA. No hay backend ni cuenta; tus datos viven en tu navegador y las llamadas a modelos usan tu propia clave de API.',
+  'about.privacy':
+    'Las rúbricas, los prompts y las evaluaciones viven en IndexedDB. Los ajustes viven en localStorage. Borrar los datos del navegador lo elimina todo.',
+  'about.repo': 'Código fuente',
 };
 
 export const dictionaries: Record<Locale, Record<TranslationKey, string>> = { en, es };
