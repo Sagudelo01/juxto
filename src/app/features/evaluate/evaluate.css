@@ -104,9 +104,50 @@ textarea {
   font-size: 1.05rem;
 }
 
-.model-label {
-  max-width: 190px;
+.model-name {
   margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.contenders {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  margin: 0;
+}
+
+.contenders legend {
+  font-weight: 600;
+  padding: 0 0.3rem;
+}
+
+.contenders-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.contenders-row .field {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.blind-toggle {
+  white-space: nowrap;
+}
+
+.blind-toggle.on {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.reveal {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-accent);
 }
 
 .response-text {

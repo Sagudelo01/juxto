@@ -37,10 +37,11 @@ describe('toCsv', () => {
 });
 
 describe('toReport', () => {
-  it('summarises totals, verdicts and criteria', () => {
+  it('summarises totals and per-model results', () => {
     const report = toReport([sample()], [rubric]);
     expect(report).toContain('Total evaluations: 1');
-    expect(report).toContain('A is better: 1');
+    expect(report).toContain('## By model');
+    expect(report).toContain('model-a');
     expect(report).toContain('| Accuracy |');
   });
 });

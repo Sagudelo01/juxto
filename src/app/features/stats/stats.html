@@ -26,28 +26,38 @@
     <p class="muted">{{ i18n.t('stats.empty') }}</p>
   } @else {
     <div class="cards" appStagger>
-      <div class="card total">
+      <div class="card">
         <span class="card-label">{{ i18n.t('stats.total') }}</span>
         <span class="card-value">{{ stats().total }}</span>
       </div>
       <div class="card">
-        <span class="card-label">{{ i18n.t('stats.overall') }}</span>
-        <span class="card-value">
-          A {{ format(stats().overallAverageA) }} · B {{ format(stats().overallAverageB) }}
-        </span>
+        <span class="card-label">{{ i18n.t('stats.decided') }}</span>
+        <span class="card-value">{{ stats().decided }}</span>
+      </div>
+      <div class="card">
+        <span class="card-label">{{ i18n.t('stats.ties') }}</span>
+        <span class="card-value">{{ stats().ties }}</span>
       </div>
     </div>
 
     <section class="block">
-      <h2>{{ i18n.t('stats.verdicts') }}</h2>
-      <ul class="verdicts">
-        @for (row of verdictRows(); track row.key) {
-          <li>
-            <span class="row-label">{{ i18n.t(row.key) }}</span>
-            <span class="bar" aria-hidden="true">
-              <span class="bar-fill" [style.width]="verdictWidth(row.count)"></span>
-            </span>
-            <span class="row-value">{{ row.count }}</span>
+      <h2>{{ i18n.t('stats.byModel') }}</h2>
+      <ul class="models" appStagger>
+        @for (model of stats().models; track model.model) {
+          <li class="model-row">
+            <div class="model-meta">
+              <span class="model-name">{{ model.model }}</span>
+              <span class="model-record">
+                {{ i18n.t('stats.record', { wins: model.wins, losses: model.losses, ties: model.ties }) }}
+                · {{ i18n.t('stats.overall') }} {{ format(model.overallAverage) }}
+              </span>
+            </div>
+            <div class="winrate">
+              <span class="bar" aria-hidden="true">
+                <span class="bar-fill" [style.width]="pct(model.winRate)"></span>
+              </span>
+              <span class="winrate-value">{{ pct(model.winRate) }}</span>
+            </div>
           </li>
         }
       </ul>
@@ -56,27 +66,28 @@
     @if (stats().criteria.length > 0) {
       <section class="block">
         <h2>{{ i18n.t('stats.byCriterion') }}</h2>
-        <ul class="criteria">
-          @for (criterion of stats().criteria; track criterion.criterionId) {
-            <li class="criterion-row">
-              <span class="row-label">{{ criterion.label }}</span>
-              <div class="pair">
-                <span class="pair-tag">A</span>
-                <span class="bar" aria-hidden="true">
-                  <span class="bar-fill a" [style.width]="barWidth(criterion.averageA)"></span>
-                </span>
-                <span class="row-value">{{ format(criterion.averageA) }}</span>
-              </div>
-              <div class="pair">
-                <span class="pair-tag">B</span>
-                <span class="bar" aria-hidden="true">
-                  <span class="bar-fill b" [style.width]="barWidth(criterion.averageB)"></span>
-                </span>
-                <span class="row-value">{{ format(criterion.averageB) }}</span>
-              </div>
-            </li>
-          }
-        </ul>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ i18n.t('stats.criterion') }}</th>
+                @for (model of stats().models; track model.model) {
+                  <th scope="col">{{ model.model }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (criterion of stats().criteria; track criterion.criterionId) {
+                <tr>
+                  <th scope="row">{{ criterion.label }}</th>
+                  @for (model of stats().models; track model.model) {
+                    <td>{{ format(criterion.perModel[model.model] ?? null) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </section>
     }
   }

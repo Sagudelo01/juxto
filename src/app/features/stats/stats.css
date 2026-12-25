@@ -8,6 +8,7 @@
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
+  margin-bottom: 1rem;
 }
 
 .export {
@@ -51,7 +52,7 @@
   border: 1px solid var(--color-border);
   border-radius: 10px;
   background: var(--color-surface);
-  min-width: 10rem;
+  min-width: 8rem;
 }
 
 .card-label {
@@ -73,8 +74,7 @@
   margin: 0 0 0.75rem;
 }
 
-.verdicts,
-.criteria {
+.models {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -83,37 +83,35 @@
   gap: 0.6rem;
 }
 
-.verdicts li {
+.model-row {
   display: grid;
-  grid-template-columns: 8rem 1fr 3rem;
+  grid-template-columns: minmax(12rem, 1fr) minmax(8rem, 16rem);
   align-items: center;
-  gap: 0.75rem;
+  gap: 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
 }
 
-.criterion-row {
-  display: grid;
-  grid-template-columns: 10rem 1fr 1fr;
-  align-items: center;
-  gap: 0.75rem;
+.model-name {
+  font-weight: 650;
+  display: block;
 }
 
-.pair {
-  display: grid;
-  grid-template-columns: 1.2rem 1fr 3rem;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.pair-tag {
-  font-size: 0.8rem;
+.model-record {
+  font-size: 0.82rem;
   color: var(--color-text-muted);
 }
 
-.row-label {
-  font-size: 0.9rem;
+.winrate {
+  display: grid;
+  grid-template-columns: 1fr 3rem;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.row-value {
+.winrate-value {
   text-align: right;
   font-variant-numeric: tabular-nums;
   font-size: 0.9rem;
@@ -134,17 +132,41 @@
   transition: width var(--motion-base);
 }
 
-.bar-fill.b {
-  background: var(--color-text-muted);
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 22rem;
+}
+
+th,
+td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+thead th {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+td {
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 640px) {
-  .criterion-row {
-    grid-template-columns: 1fr;
-    gap: 0.4rem;
+  .stats-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
   }
 
-  .verdicts li {
-    grid-template-columns: 6rem 1fr 2.5rem;
+  .model-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
   }
 }

@@ -26,6 +26,32 @@
     </select>
   </div>
 
+  <fieldset class="contenders">
+    <legend>{{ i18n.t('evaluate.contenders') }}</legend>
+    <div class="contenders-row">
+      <div class="field">
+        <label for="model-one">{{ i18n.t('evaluate.model1') }}</label>
+        <input id="model-one" type="text" [value]="modelOne()" (input)="setModelOne(one.value)" #one />
+      </div>
+      <div class="field">
+        <label for="model-two">{{ i18n.t('evaluate.model2') }}</label>
+        <input id="model-two" type="text" [value]="modelTwo()" (input)="setModelTwo(two.value)" #two />
+      </div>
+      <button
+        type="button"
+        class="ghost blind-toggle"
+        [class.on]="blind()"
+        [attr.aria-pressed]="blind()"
+        (click)="toggleBlind()"
+      >
+        {{ blind() ? i18n.t('evaluate.blindOn') : i18n.t('evaluate.blindOff') }}
+      </button>
+    </div>
+    @if (blind()) {
+      <p class="help">{{ i18n.t('evaluate.blindHelp') }}</p>
+    }
+  </fieldset>
+
   <section class="section">
     <div class="section-head">
       <h2>{{ i18n.t('evaluate.responsesTitle') }}</h2>
@@ -37,15 +63,9 @@
         <article class="response-card">
           <header class="response-head">
             <h3>{{ i18n.t('evaluate.response', { side: s.label }) }}</h3>
-            <input
-              class="model-label"
-              type="text"
-              [value]="sideSignal(s.id)().modelLabel"
-              [attr.placeholder]="i18n.t('evaluate.modelPlaceholder')"
-              [attr.aria-label]="i18n.t('evaluate.modelPlaceholder')"
-              (input)="setModelLabel(s.id, modelInput.value)"
-              #modelInput
-            />
+            @if (!blind() || revealed()) {
+              <span class="model-name">{{ modelForSide(s.id) }}</span>
+            }
           </header>
 
           <textarea
@@ -169,4 +189,10 @@
       <span class="status warn" role="status">{{ i18n.t('evaluate.needsResponses') }}</span>
     }
   </div>
+
+  @if (revealed() && blind()) {
+    <p class="reveal" role="status">
+      {{ i18n.t('evaluate.revealed', { a: modelForSide('a'), b: modelForSide('b') }) }}
+    </p>
+  }
 </section>

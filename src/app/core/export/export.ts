@@ -68,30 +68,31 @@ export function toReport(evaluations: Evaluation[], rubrics: Rubric[]): string {
   lines.push(`Generated: ${isoDate(Date.now())}`);
   lines.push('');
   lines.push(`Total evaluations: ${stats.total}`);
-  lines.push('');
-  lines.push('## Verdicts');
-  lines.push('');
-  lines.push(`- A is better: ${stats.verdictCounts.a}`);
-  lines.push(`- B is better: ${stats.verdictCounts.b}`);
-  lines.push(`- Tie: ${stats.verdictCounts.tie}`);
-  lines.push(`- No verdict: ${stats.verdictCounts.none}`);
-  lines.push('');
-  lines.push(
-    `Overall average score — A: ${formatAverage(stats.overallAverageA) || 'n/a'}, ` +
-      `B: ${formatAverage(stats.overallAverageB) || 'n/a'}`,
-  );
+  lines.push(`Decided: ${stats.decided} · Ties: ${stats.ties} · No verdict: ${stats.noVerdict}`);
 
-  if (stats.criteria.length > 0) {
+  if (stats.models.length > 0) {
+    lines.push('');
+    lines.push('## By model');
+    lines.push('');
+    lines.push('| Model | Comparisons | Wins | Losses | Ties | Win rate | Avg |');
+    lines.push('| --- | --- | --- | --- | --- | --- | --- |');
+    for (const model of stats.models) {
+      lines.push(
+        `| ${model.model} | ${model.evaluations} | ${model.wins} | ${model.losses} | ` +
+          `${model.ties} | ${Math.round(model.winRate * 100)}% | ${formatAverage(model.overallAverage) || 'n/a'} |`,
+      );
+    }
+  }
+
+  if (stats.criteria.length > 0 && stats.models.length > 0) {
     lines.push('');
     lines.push('## Average by criterion');
     lines.push('');
-    lines.push('| Criterion | A | B | Count |');
-    lines.push('| --- | --- | --- | --- |');
+    lines.push(`| Criterion | ${stats.models.map((m) => m.model).join(' | ')} |`);
+    lines.push(`| --- | ${stats.models.map(() => '---').join(' | ')} |`);
     for (const criterion of stats.criteria) {
-      lines.push(
-        `| ${criterion.label} | ${formatAverage(criterion.averageA) || 'n/a'} | ` +
-          `${formatAverage(criterion.averageB) || 'n/a'} | ${criterion.count} |`,
-      );
+      const cells = stats.models.map((m) => formatAverage(criterion.perModel[m.model] ?? null) || 'n/a');
+      lines.push(`| ${criterion.label} | ${cells.join(' | ')} |`);
     }
   }
 

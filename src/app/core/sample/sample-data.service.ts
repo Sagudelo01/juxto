@@ -80,26 +80,30 @@ const SAMPLE_PROMPTS: Record<Locale, SamplePrompt[]> = {
   ],
 };
 
+const MODEL_NIMBUS = 'Nimbus (demo)';
+const MODEL_COMET = 'Comet (demo)';
+
 interface EvalSpec {
   prompt: number;
-  a: [number, number, number, number];
-  b: [number, number, number, number];
-  verdict: Verdict;
+  nimbus: [number, number, number, number];
+  comet: [number, number, number, number];
+  winner: 'nimbus' | 'comet' | 'tie';
 }
 
-// Hand-tuned so the stats look realistic: model A wins more often on accuracy
-// and helpfulness, model B edges ahead on style.
+// Hand-tuned so the demo tells a clear story: Nimbus is stronger on accuracy and
+// helpfulness, Comet edges ahead on style. The A/B placement is shuffled per row
+// (see buildEvaluation) to exercise grouping by model rather than by position.
 const EVAL_SPECS: EvalSpec[] = [
-  { prompt: 0, a: [5, 5, 5, 4], b: [3, 4, 5, 4], verdict: 'a' },
-  { prompt: 1, a: [4, 4, 5, 3], b: [4, 5, 5, 5], verdict: 'b' },
-  { prompt: 2, a: [4, 5, 5, 4], b: [4, 4, 5, 5], verdict: 'tie' },
-  { prompt: 3, a: [5, 4, 5, 4], b: [3, 3, 5, 4], verdict: 'a' },
-  { prompt: 4, a: [5, 5, 5, 3], b: [4, 4, 5, 5], verdict: 'a' },
-  { prompt: 5, a: [3, 4, 5, 4], b: [5, 4, 5, 5], verdict: 'b' },
-  { prompt: 0, a: [4, 5, 5, 4], b: [4, 4, 5, 4], verdict: 'tie' },
-  { prompt: 2, a: [5, 5, 5, 3], b: [3, 4, 5, 5], verdict: 'a' },
-  { prompt: 4, a: [4, 3, 5, 3], b: [5, 5, 5, 5], verdict: 'b' },
-  { prompt: 1, a: [5, 4, 5, 4], b: [4, 4, 5, 4], verdict: 'a' },
+  { prompt: 0, nimbus: [5, 5, 5, 4], comet: [3, 4, 5, 4], winner: 'nimbus' },
+  { prompt: 1, nimbus: [4, 4, 5, 3], comet: [4, 5, 5, 5], winner: 'comet' },
+  { prompt: 2, nimbus: [4, 5, 5, 4], comet: [4, 4, 5, 5], winner: 'tie' },
+  { prompt: 3, nimbus: [5, 4, 5, 4], comet: [3, 3, 5, 4], winner: 'nimbus' },
+  { prompt: 4, nimbus: [5, 5, 5, 3], comet: [4, 4, 5, 5], winner: 'nimbus' },
+  { prompt: 5, nimbus: [3, 4, 5, 4], comet: [5, 4, 5, 5], winner: 'comet' },
+  { prompt: 0, nimbus: [4, 5, 5, 4], comet: [4, 4, 5, 4], winner: 'tie' },
+  { prompt: 2, nimbus: [5, 5, 5, 3], comet: [3, 4, 5, 5], winner: 'nimbus' },
+  { prompt: 4, nimbus: [4, 3, 5, 3], comet: [5, 5, 5, 5], winner: 'comet' },
+  { prompt: 1, nimbus: [5, 4, 5, 4], comet: [4, 4, 5, 4], winner: 'nimbus' },
 ];
 
 @Injectable({ providedIn: 'root' })
@@ -141,10 +145,17 @@ export class SampleDataService {
 
   private buildEvaluation(spec: EvalSpec, index: number, rubric: Rubric | undefined, promptText: string) {
     const criteria = rubric?.criteria ?? [];
+    // Alternate which model sits on side A so positions are genuinely mixed.
+    const nimbusOnA = index % 2 === 0;
+    const aScores = nimbusOnA ? spec.nimbus : spec.comet;
+    const bScores = nimbusOnA ? spec.comet : spec.nimbus;
+    const verdict: Verdict =
+      spec.winner === 'tie' ? 'tie' : (spec.winner === 'nimbus') === nimbusOnA ? 'a' : 'b';
+
     const scores: CriterionScore[] = criteria.map((criterion, criterionIndex) => ({
       criterionId: criterion.id,
-      scoreA: spec.a[criterionIndex] ?? null,
-      scoreB: spec.b[criterionIndex] ?? null,
+      scoreA: aScores[criterionIndex] ?? null,
+      scoreB: bScores[criterionIndex] ?? null,
     }));
     const dayMs = 24 * 60 * 60 * 1000;
     const createdAt = Date.now() - (EVAL_SPECS.length - index) * dayMs;
@@ -152,11 +163,19 @@ export class SampleDataService {
       example: true,
       promptText,
       rubricId: rubric?.id ?? null,
-      verdict: spec.verdict,
+      verdict,
       createdAt,
       updatedAt: createdAt,
-      responseA: createResponse({ modelLabel: 'model-a', source: 'mock', latencyMs: 900 + index * 35 }),
-      responseB: createResponse({ modelLabel: 'model-b', source: 'mock', latencyMs: 1100 + index * 28 }),
+      responseA: createResponse({
+        modelLabel: nimbusOnA ? MODEL_NIMBUS : MODEL_COMET,
+        source: 'mock',
+        latencyMs: 900 + index * 35,
+      }),
+      responseB: createResponse({
+        modelLabel: nimbusOnA ? MODEL_COMET : MODEL_NIMBUS,
+        source: 'mock',
+        latencyMs: 1100 + index * 28,
+      }),
       scores,
     });
   }

@@ -1,21 +1,34 @@
 import { Evaluation, Side } from '../../models/evaluation';
 import { Rubric } from '../../models/rubric';
 
-export interface CriterionAverage {
+export interface ModelSummary {
+  model: string;
+  /** Comparisons this model took part in. */
+  evaluations: number;
+  wins: number;
+  losses: number;
+  ties: number;
+  /** wins / evaluations, in [0, 1]. */
+  winRate: number;
+  overallAverage: number | null;
+}
+
+export interface CriterionAverageByModel {
   criterionId: string;
   label: string;
-  averageA: number | null;
-  averageB: number | null;
-  count: number;
+  perModel: Record<string, number | null>;
 }
 
 export interface EvaluationStats {
   total: number;
-  verdictCounts: { a: number; b: number; tie: number; none: number };
-  criteria: CriterionAverage[];
-  overallAverageA: number | null;
-  overallAverageB: number | null;
+  decided: number;
+  ties: number;
+  noVerdict: number;
+  models: ModelSummary[];
+  criteria: CriterionAverageByModel[];
 }
+
+const UNKNOWN_MODEL = '(unknown)';
 
 function mean(sum: number, count: number): number | null {
   return count === 0 ? null : sum / count;
@@ -45,76 +58,124 @@ function criterionLabels(rubrics: Rubric[]): Map<string, string> {
   return labels;
 }
 
-interface Accumulator {
-  sumA: number;
-  countA: number;
-  sumB: number;
-  countB: number;
+interface ModelAccumulator {
+  evaluations: number;
+  wins: number;
+  losses: number;
+  ties: number;
+  scoreSum: number;
+  scoreCount: number;
+  criteria: Map<string, { sum: number; count: number }>;
 }
 
+function emptyModel(): ModelAccumulator {
+  return {
+    evaluations: 0,
+    wins: 0,
+    losses: 0,
+    ties: 0,
+    scoreSum: 0,
+    scoreCount: 0,
+    criteria: new Map(),
+  };
+}
+
+/**
+ * Aggregates evaluations by model name (not by the A/B position), so the
+ * numbers stay correct even when answers are shown in a shuffled or blind order.
+ */
 export function computeStats(evaluations: Evaluation[], rubrics: Rubric[]): EvaluationStats {
   const labels = criterionLabels(rubrics);
-  const verdictCounts = { a: 0, b: 0, tie: 0, none: 0 };
-  const perCriterion = new Map<string, Accumulator>();
-  const order: string[] = [];
-  let totalSumA = 0;
-  let totalCountA = 0;
-  let totalSumB = 0;
-  let totalCountB = 0;
+  const models = new Map<string, ModelAccumulator>();
+  const criterionOrder: string[] = [];
+  let decided = 0;
+  let ties = 0;
+  let noVerdict = 0;
+
+  const modelOf = (label: string): ModelAccumulator => {
+    const key = label.trim().length > 0 ? label.trim() : UNKNOWN_MODEL;
+    let accumulator = models.get(key);
+    if (!accumulator) {
+      accumulator = emptyModel();
+      models.set(key, accumulator);
+    }
+    return accumulator;
+  };
 
   for (const evaluation of evaluations) {
+    const modelA = modelOf(evaluation.responseA.modelLabel);
+    const modelB = modelOf(evaluation.responseB.modelLabel);
+    modelA.evaluations += 1;
+    modelB.evaluations += 1;
+
     switch (evaluation.verdict) {
       case 'a':
-        verdictCounts.a += 1;
+        modelA.wins += 1;
+        modelB.losses += 1;
+        decided += 1;
         break;
       case 'b':
-        verdictCounts.b += 1;
+        modelB.wins += 1;
+        modelA.losses += 1;
+        decided += 1;
         break;
       case 'tie':
-        verdictCounts.tie += 1;
+        modelA.ties += 1;
+        modelB.ties += 1;
+        ties += 1;
         break;
       default:
-        verdictCounts.none += 1;
+        noVerdict += 1;
     }
 
     for (const score of evaluation.scores) {
-      let accumulator = perCriterion.get(score.criterionId);
-      if (!accumulator) {
-        accumulator = { sumA: 0, countA: 0, sumB: 0, countB: 0 };
-        perCriterion.set(score.criterionId, accumulator);
-        order.push(score.criterionId);
+      if (!criterionOrder.includes(score.criterionId)) {
+        criterionOrder.push(score.criterionId);
       }
-      if (score.scoreA !== null) {
-        accumulator.sumA += score.scoreA;
-        accumulator.countA += 1;
-        totalSumA += score.scoreA;
-        totalCountA += 1;
-      }
-      if (score.scoreB !== null) {
-        accumulator.sumB += score.scoreB;
-        accumulator.countB += 1;
-        totalSumB += score.scoreB;
-        totalCountB += 1;
-      }
+      accumulateScore(modelA, score.criterionId, score.scoreA);
+      accumulateScore(modelB, score.criterionId, score.scoreB);
     }
   }
 
-  const criteria: CriterionAverage[] = order.map((criterionId) => {
-    const accumulator = perCriterion.get(criterionId) as Accumulator;
-    return {
-      criterionId,
-      label: labels.get(criterionId) ?? criterionId,
-      averageA: mean(accumulator.sumA, accumulator.countA),
-      averageB: mean(accumulator.sumB, accumulator.countB),
-      count: Math.max(accumulator.countA, accumulator.countB),
-    };
+  const modelSummaries: ModelSummary[] = [...models.entries()]
+    .map(([model, acc]) => ({
+      model,
+      evaluations: acc.evaluations,
+      wins: acc.wins,
+      losses: acc.losses,
+      ties: acc.ties,
+      winRate: acc.evaluations === 0 ? 0 : acc.wins / acc.evaluations,
+      overallAverage: mean(acc.scoreSum, acc.scoreCount),
+    }))
+    .sort((a, b) => b.winRate - a.winRate || b.evaluations - a.evaluations || a.model.localeCompare(b.model));
+
+  const criteria: CriterionAverageByModel[] = criterionOrder.map((criterionId) => {
+    const perModel: Record<string, number | null> = {};
+    for (const [model, acc] of models.entries()) {
+      const entry = acc.criteria.get(criterionId);
+      perModel[model] = entry ? mean(entry.sum, entry.count) : null;
+    }
+    return { criterionId, label: labels.get(criterionId) ?? criterionId, perModel };
   });
 
   return {
     total: evaluations.length,
-    verdictCounts,
+    decided,
+    ties,
+    noVerdict,
+    models: modelSummaries,
     criteria,
-    overallAverageA: mean(totalSumA, totalCountA),
-    overallAverageB: mean(totalSumB, totalCountB),
   };
+}
+
+function accumulateScore(model: ModelAccumulator, criterionId: string, value: number | null): void {
+  if (value === null) {
+    return;
+  }
+  model.scoreSum += value;
+  model.scoreCount += 1;
+  const entry = model.criteria.get(criterionId) ?? { sum: 0, count: 0 };
+  entry.sum += value;
+  entry.count += 1;
+  model.criteria.set(criterionId, entry);
 }

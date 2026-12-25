@@ -11,7 +11,6 @@ import { CriterionScore, Side, Verdict, createEvaluation, createResponse } from 
 
 interface SideState {
   text: string;
-  modelLabel: string;
   streaming: boolean;
 }
 
@@ -19,7 +18,7 @@ type ScoreMap = Record<string, { a: number | null; b: number | null }>;
 type SaveStatus = '' | 'saved' | 'needsResponses';
 
 function emptySide(): SideState {
-  return { text: '', modelLabel: '', streaming: false };
+  return { text: '', streaming: false };
 }
 
 @Component({
@@ -56,6 +55,14 @@ export class Evaluate implements OnInit {
     () => this.rubrics().find((rubric) => rubric.id === this.selectedRubricId()) ?? null,
   );
 
+  // The two contenders, independent of which side they land on.
+  protected readonly modelOne = signal('');
+  protected readonly modelTwo = signal('');
+  // When true, side A shows modelTwo and side B shows modelOne.
+  protected readonly swapped = signal(false);
+  protected readonly revealed = signal(false);
+  protected readonly blind = computed(() => this.settings.settings().blindMode);
+
   protected readonly responseA = signal<SideState>(emptySide());
   protected readonly responseB = signal<SideState>(emptySide());
   protected readonly scores = signal<ScoreMap>({});
@@ -73,12 +80,23 @@ export class Evaluate implements OnInit {
       this.selectedRubricId.set(first.id);
     }
     const defaultModel = this.settings.settings().model;
-    this.responseA.update((side) => ({ ...side, modelLabel: defaultModel }));
-    this.responseB.update((side) => ({ ...side, modelLabel: defaultModel }));
+    this.modelOne.set(defaultModel);
+    this.modelTwo.set(defaultModel);
+    this.shuffle();
   }
 
   protected sideSignal(side: Side) {
     return side === 'a' ? this.responseA : this.responseB;
+  }
+
+  /** The contender model assigned to a side, honoring the current shuffle. */
+  protected modelForSide(side: Side): string {
+    const one = this.modelOne().trim() || this.settings.settings().model;
+    const two = this.modelTwo().trim() || this.settings.settings().model;
+    if (this.swapped()) {
+      return side === 'a' ? two : one;
+    }
+    return side === 'a' ? one : two;
   }
 
   protected setPrompt(value: string): void {
@@ -90,8 +108,21 @@ export class Evaluate implements OnInit {
     this.scores.set({});
   }
 
-  protected setModelLabel(side: Side, value: string): void {
-    this.sideSignal(side).update((state) => ({ ...state, modelLabel: value }));
+  protected setModelOne(value: string): void {
+    this.modelOne.set(value);
+  }
+
+  protected setModelTwo(value: string): void {
+    this.modelTwo.set(value);
+  }
+
+  protected toggleBlind(): void {
+    const next = !this.blind();
+    this.settings.update({ blindMode: next });
+    if (next) {
+      this.revealed.set(false);
+      this.shuffle();
+    }
   }
 
   protected setResponseText(side: Side, value: string): void {
@@ -138,8 +169,8 @@ export class Evaluate implements OnInit {
     }
     this.cancel(side);
 
-    const model = this.sideSignal(side)().modelLabel || this.settings.settings().model;
-    this.sideSignal(side).set({ text: '', modelLabel: model, streaming: true });
+    const model = this.modelForSide(side);
+    this.sideSignal(side).set({ text: '', streaming: true });
 
     const controller = new AbortController();
     this.controllers[side] = controller;
@@ -177,27 +208,34 @@ export class Evaluate implements OnInit {
       createEvaluation({
         promptText: this.promptText(),
         rubricId: rubric?.id ?? null,
-        responseA: createResponse({ text: a.text, modelLabel: a.modelLabel, source }),
-        responseB: createResponse({ text: b.text, modelLabel: b.modelLabel, source }),
+        responseA: createResponse({ text: a.text, modelLabel: this.modelForSide('a'), source }),
+        responseB: createResponse({ text: b.text, modelLabel: this.modelForSide('b'), source }),
         scores,
         justification: this.justification(),
         verdict: this.verdict(),
       }),
     );
+    // Reveal which model was which once the scores are locked in.
+    this.revealed.set(true);
     this.status.set('saved');
   }
 
   protected clear(): void {
     this.cancel('a');
     this.cancel('b');
-    const model = this.settings.settings().model;
-    this.responseA.set({ ...emptySide(), modelLabel: model });
-    this.responseB.set({ ...emptySide(), modelLabel: model });
+    this.responseA.set(emptySide());
+    this.responseB.set(emptySide());
     this.promptText.set('');
     this.scores.set({});
     this.justification.set('');
     this.verdict.set(null);
     this.status.set('');
+    this.revealed.set(false);
+    this.shuffle();
+  }
+
+  private shuffle(): void {
+    this.swapped.set(Math.random() < 0.5);
   }
 
   private cancel(side: Side): void {

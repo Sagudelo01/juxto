@@ -11,6 +11,8 @@ export interface ModelSettings {
   temperature: number;
   requestsPerMinute: number;
   maxConcurrentRequests: number;
+  /** Hide model names and shuffle A/B while judging, revealing on save. */
+  blindMode: boolean;
 }
 
 export const DEFAULT_SETTINGS: ModelSettings = {
@@ -21,6 +23,7 @@ export const DEFAULT_SETTINGS: ModelSettings = {
   temperature: 0.7,
   requestsPerMinute: 20,
   maxConcurrentRequests: 2,
+  blindMode: true,
 };
 
 const STORAGE_KEY = 'juxto.settings';

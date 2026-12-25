@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@ang
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { I18nService } from './core/i18n/i18n.service';
 import { TranslationKey } from './core/i18n/translations';
+import { MigrationService } from './core/migration/migration.service';
 import { RubricStore } from './core/storage/rubric-store';
 import { Background } from './shared/background/background';
 
@@ -49,14 +50,21 @@ export class App {
   ];
 
   private readonly rubricStore = inject(RubricStore);
+  private readonly migration = inject(MigrationService);
 
   constructor() {
     this.applyTheme(this.theme());
-    // Keep the built-in rubric in the current language; user rubrics are untouched.
+    // Migrate any legacy default rubric, then keep the built-in rubric in the
+    // current language; user rubrics are untouched.
     effect(() => {
       const locale = this.i18n.currentLocale();
-      void this.rubricStore.ensureDefault(locale);
+      void this.initData(locale);
     });
+  }
+
+  private async initData(locale: 'en' | 'es'): Promise<void> {
+    await this.migration.run();
+    await this.rubricStore.ensureDefault(locale);
   }
 
   protected toggleTheme(): void {
