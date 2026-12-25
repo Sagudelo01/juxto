@@ -41,6 +41,15 @@
     }
   </div>
 
+  @if (hasExamples()) {
+    <div class="example-banner" role="status">
+      <span>{{ i18n.t('sample.banner') }}</span>
+      <button type="button" class="ghost" (click)="removeExamples()">
+        {{ i18n.t('sample.remove') }}
+      </button>
+    </div>
+  }
+
   @if (prompts().length === 0) {
     <p class="muted">{{ i18n.t('prompts.empty') }}</p>
   } @else {
@@ -51,7 +60,12 @@
       @for (prompt of prompts(); track prompt.id) {
         <li class="prompt-item">
           <div class="prompt-info">
-            <h2>{{ prompt.title || i18n.t('prompts.untitled') }}</h2>
+            <h2>
+              {{ prompt.title || i18n.t('prompts.untitled') }}
+              @if (prompt.example) {
+                <span class="example-badge">{{ i18n.t('sample.badge') }}</span>
+              }
+            </h2>
             <p class="text">{{ prompt.text }}</p>
             @if (prompt.tags.length > 0) {
               <ul class="tags">

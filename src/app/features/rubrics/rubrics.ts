@@ -19,7 +19,7 @@ export class Rubrics implements OnInit {
   protected readonly editing = signal<Rubric | null>(null);
 
   async ngOnInit(): Promise<void> {
-    await this.store.ensureSeed();
+    await this.store.ensureDefault(this.i18n.currentLocale());
   }
 
   protected startNew(): void {
@@ -46,7 +46,9 @@ export class Rubrics implements OnInit {
     if (!rubric) {
       return;
     }
-    await this.store.save(rubric);
+    // Editing the built-in rubric turns it into a user rubric, so it keeps the
+    // user's wording and is no longer re-localized on language change.
+    await this.store.save({ ...rubric, builtin: false });
     this.editing.set(null);
   }
 

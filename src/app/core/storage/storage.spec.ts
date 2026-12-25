@@ -21,13 +21,25 @@ describe('storage', () => {
   });
 
   describe('RubricStore', () => {
-    it('seeds the default rubric only when empty', async () => {
-      await rubrics.ensureSeed();
+    it('creates the built-in rubric once and re-localizes it in place', async () => {
+      await rubrics.ensureDefault('en');
       expect(rubrics.rubrics().length).toBe(1);
       expect(rubrics.rubrics()[0].criteria.length).toBe(4);
+      expect(rubrics.rubrics()[0].name).toBe('General quality');
 
-      await rubrics.ensureSeed();
+      await rubrics.ensureDefault('es');
       expect(rubrics.rubrics().length).toBe(1);
+      expect(rubrics.rubrics()[0].name).toBe('Calidad general');
+      expect(rubrics.rubrics()[0].criteria[0].name).toBe('Precisión');
+    });
+
+    it('does not re-localize a rubric the user has edited', async () => {
+      await rubrics.ensureDefault('en');
+      const builtin = rubrics.rubrics()[0];
+      await rubrics.save({ ...builtin, name: 'My rubric', builtin: false });
+
+      await rubrics.ensureDefault('es');
+      expect(rubrics.rubrics()[0].name).toBe('My rubric');
     });
 
     it('saves, reads back and removes a rubric', async () => {

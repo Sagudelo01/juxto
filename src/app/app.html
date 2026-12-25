@@ -3,11 +3,16 @@
 <a class="skip-link" href="#main">{{ i18n.t('a11y.skipToContent') }}</a>
 
 <header class="app-header">
-  <a class="brand" routerLink="/evaluate">{{ title() }}</a>
+  <a class="brand" routerLink="/">{{ title() }}</a>
 
   <nav class="nav" aria-label="Primary">
     @for (link of links; track link.path) {
-      <a [routerLink]="link.path" routerLinkActive="active">{{ i18n.t(link.key) }}</a>
+      <a
+        [routerLink]="link.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+        >{{ i18n.t(link.key) }}</a
+      >
     }
   </nav>
 

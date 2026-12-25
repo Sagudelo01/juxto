@@ -1,0 +1,23 @@
+<section class="page home">
+  <div class="hero">
+    <h1>{{ i18n.t('home.title') }}</h1>
+    <p class="lead">{{ i18n.t('home.subtitle') }}</p>
+    <div class="cta">
+      <button type="button" class="primary" appPop [disabled]="loading()" (click)="tryExample()">
+        {{ loading() ? i18n.t('home.loading') : i18n.t('home.tryExample') }}
+      </button>
+      <a class="ghost button-link" routerLink="/evaluate">{{ i18n.t('home.start') }}</a>
+    </div>
+  </div>
+
+  <h2 class="how">{{ i18n.t('home.how') }}</h2>
+  <ol class="steps" appStagger>
+    @for (step of steps; track step.n) {
+      <li class="step">
+        <span class="step-number">{{ step.n }}</span>
+        <h3>{{ i18n.t(step.title) }}</h3>
+        <p>{{ i18n.t(step.body) }}</p>
+      </li>
+    }
+  </ol>
+</section>

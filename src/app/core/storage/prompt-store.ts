@@ -48,6 +48,15 @@ export class PromptStore {
     await db.clear('prompts');
     await this.load();
   }
+
+  async removeExamples(): Promise<void> {
+    const db = await this.database.db();
+    const all = await db.getAll('prompts');
+    const tx = db.transaction('prompts', 'readwrite');
+    await Promise.all(all.filter((prompt) => prompt.example).map((prompt) => tx.store.delete(prompt.id)));
+    await tx.done;
+    await this.load();
+  }
 }
 
 function sortByUpdatedDesc(prompts: Prompt[]): Prompt[] {

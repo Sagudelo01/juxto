@@ -3,6 +3,7 @@ export type Locale = 'en' | 'es';
 export const en = {
   'app.tagline': 'Runs entirely in your browser.',
   'a11y.skipToContent': 'Skip to content',
+  'nav.home': 'Home',
   'nav.evaluate': 'Evaluate',
   'nav.rubrics': 'Rubrics',
   'nav.prompts': 'Prompts',
@@ -104,6 +105,24 @@ export const en = {
   'about.privacy':
     'Rubrics, prompts, and evaluations live in IndexedDB. Settings live in localStorage. Clearing your browser data removes everything.',
   'about.repo': 'Source code',
+
+  'home.title': 'Which AI model is best for your task?',
+  'home.subtitle':
+    'Juxto helps you decide with evidence instead of guesswork. Compare two answers to the same prompt, grade them against a rubric, and let the numbers point to a winner. Everything runs in your browser.',
+  'home.how': 'How it works',
+  'home.step1.title': 'Collect answers',
+  'home.step1.body': 'Write or import your prompts, then get two answers — from your models or pasted by hand.',
+  'home.step2.title': 'Grade side by side',
+  'home.step2.body': 'Score each answer against a rubric and record a short justification and a verdict.',
+  'home.step3.title': 'See who wins',
+  'home.step3.body': 'Review win rates and per-criterion averages, then export the results.',
+  'home.tryExample': 'Try with an example',
+  'home.start': 'Start evaluating',
+  'home.loading': 'Loading example data…',
+
+  'sample.badge': 'example',
+  'sample.banner': 'You are viewing example data.',
+  'sample.remove': 'Remove example data',
 } satisfies Record<string, string>;
 
 export type TranslationKey = keyof typeof en;
@@ -111,6 +130,7 @@ export type TranslationKey = keyof typeof en;
 export const es: Record<TranslationKey, string> = {
   'app.tagline': 'Funciona por completo en tu navegador.',
   'a11y.skipToContent': 'Saltar al contenido',
+  'nav.home': 'Inicio',
   'nav.evaluate': 'Evaluar',
   'nav.rubrics': 'Rúbricas',
   'nav.prompts': 'Prompts',
@@ -212,6 +232,24 @@ export const es: Record<TranslationKey, string> = {
   'about.privacy':
     'Las rúbricas, los prompts y las evaluaciones viven en IndexedDB. Los ajustes viven en localStorage. Borrar los datos del navegador lo elimina todo.',
   'about.repo': 'Código fuente',
+
+  'home.title': '¿Qué modelo de IA te conviene para tu tarea?',
+  'home.subtitle':
+    'Juxto te ayuda a decidir con evidencia en vez de a ojo. Compara dos respuestas al mismo prompt, califícalas con una rúbrica y deja que los números señalen al ganador. Todo corre en tu navegador.',
+  'home.how': 'Cómo funciona',
+  'home.step1.title': 'Reúne respuestas',
+  'home.step1.body': 'Escribe o importa tus prompts y obtén dos respuestas: de tus modelos o pegadas a mano.',
+  'home.step2.title': 'Califica lado a lado',
+  'home.step2.body': 'Puntúa cada respuesta con una rúbrica y anota una breve justificación y un veredicto.',
+  'home.step3.title': 'Mira quién gana',
+  'home.step3.body': 'Revisa el porcentaje de victorias y los promedios por criterio, y exporta los resultados.',
+  'home.tryExample': 'Probar con un ejemplo',
+  'home.start': 'Empezar a evaluar',
+  'home.loading': 'Cargando datos de ejemplo…',
+
+  'sample.badge': 'ejemplo',
+  'sample.banner': 'Estás viendo datos de ejemplo.',
+  'sample.remove': 'Borrar datos de ejemplo',
 };
 
 export const dictionaries: Record<Locale, Record<TranslationKey, string>> = { en, es };

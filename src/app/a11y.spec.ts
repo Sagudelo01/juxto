@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { App } from './app';
 import { About } from './features/about/about';
 import { Evaluate } from './features/evaluate/evaluate';
+import { Home } from './features/home/home';
 import { Prompts } from './features/prompts/prompts';
 import { Rubrics } from './features/rubrics/rubrics';
 import { Settings } from './features/settings/settings';
@@ -33,6 +34,14 @@ describe('accessibility (axe)', () => {
   it('app shell is accessible', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await expectNoViolations(fixture.nativeElement as HTMLElement);
+  });
+
+  it('home view is accessible', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
     await fixture.whenStable();
     await expectNoViolations(fixture.nativeElement as HTMLElement);

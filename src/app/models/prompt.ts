@@ -7,6 +7,8 @@ export interface Prompt {
   tags: string[];
   createdAt: number;
   updatedAt: number;
+  /** True for seeded sample data, so it can be shown as such and removed in bulk. */
+  example?: boolean;
 }
 
 export function createPrompt(partial: Partial<Prompt> = {}): Prompt {
@@ -18,5 +20,6 @@ export function createPrompt(partial: Partial<Prompt> = {}): Prompt {
     tags: partial.tags ?? [],
     createdAt: partial.createdAt ?? now,
     updatedAt: partial.updatedAt ?? now,
+    example: partial.example ?? false,
   };
 }

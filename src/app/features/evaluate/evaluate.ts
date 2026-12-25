@@ -67,7 +67,7 @@ export class Evaluate implements OnInit {
   private readonly controllers: Record<Side, AbortController | null> = { a: null, b: null };
 
   async ngOnInit(): Promise<void> {
-    await this.rubricStore.ensureSeed();
+    await this.rubricStore.ensureDefault(this.i18n.currentLocale());
     const first = this.rubrics()[0];
     if (first) {
       this.selectedRubricId.set(first.id);

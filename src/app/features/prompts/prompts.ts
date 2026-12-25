@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { StaggerDirective } from '../../core/animation/stagger.directive';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ImportResult, promptsFromCsv, promptsFromJson } from '../../core/import/prompt-import';
+import { SampleDataService } from '../../core/sample/sample-data.service';
 import { PromptStore } from '../../core/storage/prompt-store';
 
 type Format = 'json' | 'csv';
@@ -20,9 +21,11 @@ interface ImportSummary {
 })
 export class Prompts implements OnInit {
   private readonly store = inject(PromptStore);
+  private readonly sample = inject(SampleDataService);
   protected readonly i18n = inject(I18nService);
 
   protected readonly prompts = this.store.prompts;
+  protected readonly hasExamples = this.sample.hasExamples;
   protected readonly format = signal<Format>('json');
   protected readonly pasteText = signal('');
   protected readonly summary = signal<ImportSummary | null>(null);
@@ -69,6 +72,10 @@ export class Prompts implements OnInit {
   protected async clearAll(): Promise<void> {
     await this.store.clear();
     this.summary.set(null);
+  }
+
+  protected async removeExamples(): Promise<void> {
+    await this.sample.clear();
   }
 
   private async applyResult(result: ImportResult): Promise<void> {

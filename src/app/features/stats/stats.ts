@@ -5,6 +5,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { downloadText } from '../../core/export/download';
 import { toCsv, toJsonl, toReport } from '../../core/export/export';
 import { computeStats } from '../../core/stats/stats';
+import { SampleDataService } from '../../core/sample/sample-data.service';
 import { EvaluationStore } from '../../core/storage/evaluation-store';
 import { RubricStore } from '../../core/storage/rubric-store';
 
@@ -18,7 +19,10 @@ import { RubricStore } from '../../core/storage/rubric-store';
 export class Stats implements OnInit {
   private readonly evaluationStore = inject(EvaluationStore);
   private readonly rubricStore = inject(RubricStore);
+  private readonly sample = inject(SampleDataService);
   protected readonly i18n = inject(I18nService);
+
+  protected readonly hasExamples = this.sample.hasExamples;
 
   protected readonly stats = computed(() =>
     computeStats(this.evaluationStore.evaluations(), this.rubricStore.rubrics()),
@@ -43,7 +47,10 @@ export class Stats implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
-    await Promise.all([this.evaluationStore.load(), this.rubricStore.ensureSeed()]);
+    await Promise.all([
+      this.evaluationStore.load(),
+      this.rubricStore.ensureDefault(this.i18n.currentLocale()),
+    ]);
   }
 
   protected barWidth(value: number | null): string {
@@ -72,6 +79,10 @@ export class Stats implements OnInit {
 
   protected exportCsv(): void {
     downloadText('juxto-evaluations.csv', toCsv(this.evaluationStore.evaluations()), 'text/csv');
+  }
+
+  protected async removeExamples(): Promise<void> {
+    await this.sample.clear();
   }
 
   protected exportReport(): void {

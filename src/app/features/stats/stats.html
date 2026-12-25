@@ -13,6 +13,15 @@
     }
   </header>
 
+  @if (hasExamples()) {
+    <div class="example-banner" role="status">
+      <span>{{ i18n.t('sample.banner') }}</span>
+      <button type="button" class="ghost" (click)="removeExamples()">
+        {{ i18n.t('sample.remove') }}
+      </button>
+    </div>
+  }
+
   @if (stats().total === 0) {
     <p class="muted">{{ i18n.t('stats.empty') }}</p>
   } @else {

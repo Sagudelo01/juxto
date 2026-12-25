@@ -35,6 +35,8 @@ export interface Evaluation {
   verdict: Verdict;
   createdAt: number;
   updatedAt: number;
+  /** True for seeded sample data, so it can be shown as such and removed in bulk. */
+  example?: boolean;
 }
 
 export function createResponse(partial: Partial<ModelResponse> = {}): ModelResponse {
@@ -61,5 +63,6 @@ export function createEvaluation(partial: Partial<Evaluation> = {}): Evaluation 
     verdict: partial.verdict ?? null,
     createdAt: partial.createdAt ?? now,
     updatedAt: partial.updatedAt ?? now,
+    example: partial.example ?? false,
   };
 }

@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { Rubric, createDefaultRubric } from '../../models/rubric';
+import { Locale } from '../i18n/translations';
+import { BUILTIN_RUBRIC_ID, Rubric, defaultRubric } from '../../models/rubric';
 import { DatabaseService } from './database';
 
 @Injectable({ providedIn: 'root' })
@@ -40,11 +41,24 @@ export class RubricStore {
     await this.load();
   }
 
-  /** Adds the default rubric when the store is empty. Safe to call repeatedly. */
-  async ensureSeed(): Promise<void> {
+  /**
+   * Ensures the built-in rubric exists and matches the given language. The
+   * built-in rubric is created if missing and otherwise re-localized in place,
+   * preserving its id and creation time. Once a user edits it (clearing the
+   * `builtin` flag) it is left untouched. User-created rubrics are never changed.
+   */
+  async ensureDefault(locale: Locale): Promise<void> {
     const db = await this.database.db();
-    if ((await db.count('rubrics')) === 0) {
-      await db.put('rubrics', createDefaultRubric());
+    const existing = await db.get('rubrics', BUILTIN_RUBRIC_ID);
+    const localized = defaultRubric(locale);
+    if (!existing) {
+      await db.put('rubrics', localized);
+    } else if (existing.builtin) {
+      await db.put('rubrics', {
+        ...localized,
+        createdAt: existing.createdAt,
+        updatedAt: Date.now(),
+      });
     }
     await this.load();
   }

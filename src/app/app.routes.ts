@@ -1,7 +1,12 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'evaluate' },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Juxto · Which AI model fits your task?',
+    loadComponent: () => import('./features/home/home').then((m) => m.Home),
+  },
   {
     path: 'evaluate',
     title: 'Juxto · Evaluate',
@@ -32,5 +37,5 @@ export const routes: Routes = [
     title: 'Juxto · About',
     loadComponent: () => import('./features/about/about').then((m) => m.About),
   },
-  { path: '**', redirectTo: 'evaluate' },
+  { path: '**', redirectTo: '' },
 ];

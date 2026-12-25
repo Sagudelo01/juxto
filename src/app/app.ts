@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { I18nService } from './core/i18n/i18n.service';
 import { TranslationKey } from './core/i18n/translations';
+import { RubricStore } from './core/storage/rubric-store';
 import { Background } from './shared/background/background';
 
 type Theme = 'light' | 'dark';
@@ -38,6 +39,7 @@ export class App {
   protected readonly theme = signal<Theme>(initialTheme());
 
   protected readonly links: { path: string; key: TranslationKey }[] = [
+    { path: '/', key: 'nav.home' },
     { path: '/evaluate', key: 'nav.evaluate' },
     { path: '/rubrics', key: 'nav.rubrics' },
     { path: '/prompts', key: 'nav.prompts' },
@@ -46,8 +48,15 @@ export class App {
     { path: '/about', key: 'nav.about' },
   ];
 
+  private readonly rubricStore = inject(RubricStore);
+
   constructor() {
     this.applyTheme(this.theme());
+    // Keep the built-in rubric in the current language; user rubrics are untouched.
+    effect(() => {
+      const locale = this.i18n.currentLocale();
+      void this.rubricStore.ensureDefault(locale);
+    });
   }
 
   protected toggleTheme(): void {
